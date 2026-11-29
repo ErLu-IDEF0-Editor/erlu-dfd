@@ -138,9 +138,23 @@ test('web locales use translated controls and preserve the DFD document', async 
  await expect(page.locator('#editor-language option')).toHaveCount(15);
  await expect(page.locator('#editor-language')).toHaveValue('ko');
  await expect(page).toHaveTitle('erlu DFD 편집기');
+ const downloads = page.locator('#desktop-downloads');
+ const summary = downloads.locator('summary');
+ await expect(summary).toHaveText('데스크톱용 다운로드');
+ await summary.click();
+ const base = 'https://github.com/ErLu-IDEF0-Editor/erlu-dfd/releases/latest/download/';
+ for (const [platform, archive] of [
+  ['Linux', 'erlu-dfd-x86_64-unknown-linux-gnu.tar.gz'],
+  ['Windows', 'erlu-dfd-x86_64-pc-windows-msvc.zip'],
+  ['macOS', 'erlu-dfd-universal-apple-darwin.zip'],
+ ]) {
+  await expect(downloads.getByRole('link', { name: platform })).toHaveAttribute('href', base + archive);
+ }
+ await summary.click();
  expect(await page.evaluate(() => window.erluRuntime.translate('Data flow'))).toBe('데이터 흐름');
  const original = (await call(page, 'document_state')).response.result.document;
  await page.locator('#editor-language').selectOption('ja');
+ await expect(summary).toHaveText('デスクトップ版をダウンロード');
  await expect.poll(async () => (await call(page, 'document_state')).response.result.view.language).toBe('ja');
  expect(await page.evaluate(() => window.erluRuntime.translate('Data flow'))).toBe('データフロー');
  expect((await call(page, 'document_state')).response.result.document).toEqual(original);

@@ -30,14 +30,39 @@ let ready=false,registration,assets;
 window.erluReady=false;
 const text=key=>messages[language][key];
 const controls=document.createElement('aside');controls.id='web-controls';
-controls.style.cssText='position:fixed;bottom:4px;right:8px;z-index:8;background:#fff;color:#172b49;border:1px solid #cdd7e6;border-radius:5px;padding:3px 6px;font:14px sans-serif;display:flex;align-items:center;gap:6px;max-width:calc(100% - 30px)';
 const picker=document.createElement('select');picker.id='editor-language';picker.style.font='inherit';
 for(const [code,name] of Object.entries(languages)){const option=document.createElement('option');option.value=code;option.textContent=name;option.lang=code;picker.append(option);}
 picker.value=language;
 const update=document.createElement('button');update.id='editor-update';update.style.font='inherit';
 const build=document.createElement('span');build.id='editor-version';build.style.fontSize='11px';
-controls.append(picker,update,build);document.body.append(controls);
-function labels(){document.documentElement.lang=language;document.title=titles[language];picker.setAttribute('aria-label',text('language'));update.textContent=registration?.waiting?text('update'):text('check');retry.textContent=text('retry');panel.dir=language==='ar'?'rtl':'ltr';}
+const downloadLabels={
+ en:'Download for desktop',ru:'Скачать на компьютер',fr:'Télécharger pour ordinateur',
+ es:'Descargar para ordenador',ar:'تنزيل للكمبيوتر',zh:'下载桌面版',vi:'Tải bản máy tính',
+ de:'Desktop-Version herunterladen',ko:'데스크톱용 다운로드',ja:'デスクトップ版をダウンロード',
+ tr:'Masaüstü sürümünü indir',sr:'Преузми за рачунар',hr:'Preuzmi za računalo',
+ it:'Scarica per desktop',pt:'Baixar para desktop',
+};
+const downloads=document.createElement('details');
+downloads.id='desktop-downloads';
+const downloadLabel=document.createElement('summary');
+const downloadLinks=document.createElement('ul');
+const releaseBase='https://github.com/ErLu-IDEF0-Editor/erlu-dfd/releases/latest/download/';
+for(const [platform,archive] of [
+ ['Linux','erlu-dfd-x86_64-unknown-linux-gnu.tar.gz'],
+ ['Windows','erlu-dfd-x86_64-pc-windows-msvc.zip'],
+ ['macOS','erlu-dfd-universal-apple-darwin.zip'],
+]){
+ const item=document.createElement('li');
+ const link=document.createElement('a');
+ link.textContent=platform;
+ link.href=releaseBase+archive;
+ item.append(link);
+ downloadLinks.append(item);
+}
+downloads.append(downloadLabel,downloadLinks);
+controls.append(picker,update,build,downloads);
+document.body.append(controls);
+function labels(){document.documentElement.lang=language;document.title=titles[language];picker.setAttribute('aria-label',text('language'));update.textContent=registration?.waiting?text('update'):text('check');retry.textContent=text('retry');downloadLabel.textContent=downloadLabels[language];panel.dir=language==='ar'?'rtl':'ltr';}
 labels();caption.textContent=text('loading');
 retry.onclick=()=>location.reload();
 picker.onchange=async()=>{
