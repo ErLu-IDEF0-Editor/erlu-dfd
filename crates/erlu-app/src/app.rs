@@ -499,7 +499,7 @@ impl eframe::App for ErluApp {
         egui::CentralPanel::default().show(ui, |ui| {
             self.dfd_canvas(ui, &s, s.dfd_document());
         });
-        self.dialogs(&ctx, &s);
+        self.dialogs(&ctx);
         ctx.request_repaint_after(std::time::Duration::from_millis(150));
     }
     fn save(&mut self, storage: &mut dyn eframe::Storage) {

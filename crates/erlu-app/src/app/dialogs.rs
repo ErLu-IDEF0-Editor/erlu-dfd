@@ -4,8 +4,7 @@ impl ErluApp {
     pub(super) fn has_modal(&self) -> bool {
         self.dialogs.startup || self.dialogs.export || self.pending.is_some()
     }
-    pub(super) fn dialogs(&mut self, ctx: &egui::Context, snapshot: &Engine) {
-        self.dfd_windows(ctx, snapshot, snapshot.dfd_document());
+    pub(super) fn dialogs(&mut self, ctx: &egui::Context) {
         if self.dialogs.startup {
             egui::Window::new(self.ui_text("Welcome"))
                 .collapsible(false)

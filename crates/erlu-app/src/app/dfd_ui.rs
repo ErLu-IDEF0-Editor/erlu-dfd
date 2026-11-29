@@ -503,7 +503,7 @@ impl ErluApp {
         }
     }
 
-    pub(super) fn dfd_windows(&mut self, ctx: &egui::Context, s: &Engine, doc: &Document) {
+    fn dfd_windows(&mut self, ctx: &egui::Context, s: &Engine, doc: &Document) {
         if self.dfd_ui.validation {
             let mut open = true;
             egui::Window::new(self.ui_text("Validation"))
