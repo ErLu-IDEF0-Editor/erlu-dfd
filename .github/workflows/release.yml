@@ -1,0 +1,125 @@
+name: DFD desktop release
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    uses: ./.github/workflows/native.yml
+  macos-universal:
+    needs: build
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/test_mcp.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: erlu-dfd-*-apple-darwin
+          path: artifacts
+      - name: Package and verify the universal macOS app
+        run: |
+          arm=erlu-dfd-aarch64-apple-darwin
+          intel=erlu-dfd-x86_64-apple-darwin
+          unzip -q "artifacts/$arm/$arm.zip" -d staging
+          unzip -q "artifacts/$intel/$intel.zip" -d staging
+          mv "staging/$arm" staging/erlu
+          app=staging/erlu-dfd/erlu-dfd.app
+          executable="$app/Contents/MacOS/erlu-dfd"
+          lipo -create "$executable" "staging/$intel/erlu-dfd.app/Contents/MacOS/erlu-dfd" -output staging/erlu-dfd-universal
+          mv staging/erlu-dfd-universal "$executable"
+          lipo "$executable" -verify_arch arm64 x86_64
+          chmod +x "$executable"
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ditto -c -k --keepParent staging/erlu-dfd erlu-dfd-universal-apple-darwin.zip
+          ditto -x -k erlu-dfd-universal-apple-darwin.zip verification
+          env -u ERLU_PLUGIN_DIR python3 scripts/test_mcp.py verification/erlu-dfd/erlu-dfd.app/Contents/MacOS/erlu-dfd
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erlu-dfd-universal-apple-darwin
+          path: erlu-dfd-universal-apple-darwin.zip
+          if-no-files-found: error
+  bundle:
+    needs: [build, macos-universal]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Collect the desktop archives
+        run: |
+          python3 - <<'PY'
+          import hashlib, pathlib, shutil
+          root = pathlib.Path('artifacts')
+          out = pathlib.Path('release')
+          out.mkdir()
+          desktop_assets = {
+              'erlu-dfd-x86_64-unknown-linux-gnu': 'erlu-dfd-x86_64-unknown-linux-gnu.tar.gz',
+              'erlu-dfd-x86_64-pc-windows-msvc': 'erlu-dfd-x86_64-pc-windows-msvc.zip',
+              'erlu-dfd-aarch64-apple-darwin': 'erlu-dfd-aarch64-apple-darwin.zip',
+              'erlu-dfd-x86_64-apple-darwin': 'erlu-dfd-x86_64-apple-darwin.zip',
+              'erlu-dfd-universal-apple-darwin': 'erlu-dfd-universal-apple-darwin.zip',
+          }
+          for artifact, filename in desktop_assets.items():
+              source = root / artifact / filename
+              if not source.is_file():
+                  raise SystemExit(f'Missing release asset: {source}')
+              shutil.copy2(source, out / filename)
+          with (out / 'SHA256SUMS').open('w', encoding='ascii') as sums:
+              for filename in sorted(desktop_assets.values()):
+                  with (out / filename).open('rb') as asset:
+                      digest = hashlib.file_digest(asset, 'sha256').hexdigest()
+                  sums.write(f'{digest}  {filename}\n')
+          PY
+          (cd release && sha256sum --check --strict SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erlu-dfd-release-bundles
+          path: release/
+          if-no-files-found: error
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: bundle
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: erlu-dfd-release-bundles
+          path: release
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cd release
+          sha256sum --check --strict SHA256SUMS
+          if draft=$(gh release view "$RELEASE_TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              echo "Release $RELEASE_TAG is already published"
+              exit 0
+            fi
+          else
+            cat > "$RUNNER_TEMP/erlu-dfd-release-notes.md" <<'NOTES'
+          ### erlu DFD desktop downloads
+
+          - Linux x86_64: extract the tar.gz archive and run `erlu-dfd` from the extracted folder.
+          - Windows x64: extract the ZIP and run `erlu-dfd.exe` from the extracted folder.
+          - macOS: extract the universal ZIP and open `erlu-dfd.app` on an Intel or Apple Silicon Mac. The bundle uses an ad hoc signature and is not notarized.
+
+          `SHA256SUMS` contains checksums for the release assets.
+          NOTES
+            gh release create "$RELEASE_TAG" --verify-tag --draft --title "$RELEASE_TAG" \
+              --generate-notes --notes-file "$RUNNER_TEMP/erlu-dfd-release-notes.md"
+          fi
+          gh release upload "$RELEASE_TAG" --clobber ./*
+          gh release edit "$RELEASE_TAG" --draft=false

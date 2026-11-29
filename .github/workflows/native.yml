@@ -1,0 +1,38 @@
+name: Build DFD desktop packages
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    strategy:
+      matrix:
+        include:
+          - {os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, suffix: '', archive: tar.gz}
+          - {os: windows-latest, target: x86_64-pc-windows-msvc, suffix: .exe, archive: zip}
+          - {os: macos-latest, target: aarch64-apple-darwin, suffix: '', archive: zip}
+          - {os: macos-15-intel, target: x86_64-apple-darwin, suffix: '', archive: zip}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: '1.99.0'
+          targets: ${{ matrix.target }}
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev libxcursor-dev libxrandr-dev libxi-dev
+      - run: cargo fmt --all -- --check
+      - run: cargo test --workspace --locked
+      - run: cargo build --release --locked --target ${{ matrix.target }}
+      - run: python scripts/test_mcp.py target/${{ matrix.target }}/release/erlu-dfd${{ matrix.suffix }}
+      - run: python scripts/package.py --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: erlu-dfd-${{ matrix.target }}
+          path: dist/erlu-dfd-${{ matrix.target }}.${{ matrix.archive }}
+          if-no-files-found: error

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Package one already-built native target; does not publish or sign artifacts."""
-import argparse,pathlib,shutil,plistlib,subprocess,os
+import argparse,pathlib,shutil,plistlib,subprocess,os,tomllib
 p=argparse.ArgumentParser();p.add_argument('--target',required=True);p.add_argument('--binary');p.add_argument('--appimage',action='store_true');a=p.parse_args()
 root=pathlib.Path(__file__).resolve().parent.parent;out=root/'dist';out.mkdir(exist_ok=True)
 product = 'erlu-dfd'
 label = 'DFD'
+version = tomllib.loads((root/'Cargo.toml').read_text())['workspace']['package']['version']
 executable = product + ('.exe' if 'windows' in a.target else '')
 windows='windows' in a.target;mac='apple' in a.target
 target_root=pathlib.Path(os.environ.get('CARGO_TARGET_DIR',str(root/'target')))
@@ -16,7 +17,7 @@ if stage.exists():shutil.rmtree(stage)
 if mac:
  app=stage/f'{product}.app'/'Contents';dest=app/'MacOS';dest.mkdir(parents=True)
  (app/'Resources').mkdir();shutil.copy2(binary,dest/product)
- (app/'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable':product,'CFBundleIdentifier':f'com.gregorybednov.{product}','CFBundleName':f'erlu {label}','CFBundleVersion':'0.1.0','CFBundleShortVersionString':'0.1.0','CFBundlePackageType':'APPL','NSHighResolutionCapable':True,'CFBundleDocumentTypes':[{'CFBundleTypeName':f'erlu {label}','CFBundleTypeRole':'Editor','CFBundleTypeExtensions':['dfd']}] }))
+ (app/'Info.plist').write_bytes(plistlib.dumps({'CFBundleExecutable':product,'CFBundleIdentifier':f'com.gregorybednov.{product}','CFBundleName':f'erlu {label}','CFBundleVersion':version,'CFBundleShortVersionString':version,'CFBundlePackageType':'APPL','NSHighResolutionCapable':True,'CFBundleDocumentTypes':[{'CFBundleTypeName':f'erlu {label}','CFBundleTypeRole':'Editor','CFBundleTypeExtensions':['dfd']}] }))
 else:
  dest=stage;dest.mkdir(parents=True);shutil.copy2(binary,dest/executable)
 shutil.copytree(root/'assets/fonts',stage/'fonts')

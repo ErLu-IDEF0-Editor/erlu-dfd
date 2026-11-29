@@ -2,6 +2,11 @@
 
 erlu DFD edits logical data-flow diagrams in Gane–Sarson or Yourdon–DeMarco notation. Build and decompose processes, define data in the dictionary, and validate flows across diagram levels. The editor reads existing ``.dfd`` models and exports SVG, PDF and Markdown.
 
+## Desktop downloads
+
+Get the tested Linux x86_64 archive, Windows x64 ZIP, or universal macOS ZIP
+from [GitHub Releases](https://github.com/ErLu-IDEF0-Editor/erlu-dfd/releases/latest).
+
 ## Run
 
 ```sh
