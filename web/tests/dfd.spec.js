@@ -132,3 +132,16 @@ test('the editor restores the legacy unsaved DFD checkpoint', async ({ page }) =
  expect(state.result.document.style).toBe('yourdon_demarco');
  expect(state.dirty).toBe(true);
 });
+
+test('web locales use translated controls and preserve the DFD document', async ({ page }) => {
+ await ready(page, './?lang=ko-KR');
+ await expect(page.locator('#editor-language option')).toHaveCount(15);
+ await expect(page.locator('#editor-language')).toHaveValue('ko');
+ await expect(page).toHaveTitle('erlu DFD 편집기');
+ expect(await page.evaluate(() => window.erluRuntime.translate('Data flow'))).toBe('데이터 흐름');
+ const original = (await call(page, 'document_state')).response.result.document;
+ await page.locator('#editor-language').selectOption('ja');
+ await expect.poll(async () => (await call(page, 'document_state')).response.result.view.language).toBe('ja');
+ expect(await page.evaluate(() => window.erluRuntime.translate('Data flow'))).toBe('データフロー');
+ expect((await call(page, 'document_state')).response.result.document).toEqual(original);
+});

@@ -5,6 +5,7 @@ use std::collections::BinaryHeap;
 
 pub const DISPLAY_FONT: &[u8] = include_bytes!("../../../assets/fonts/ErluDisplay.ttf");
 pub const CJK_FONT: &[u8] = include_bytes!("../../../assets/fonts/NotoSansSC.ttf");
+pub const HANGUL_FONT: &[u8] = include_bytes!("../../../assets/fonts/ErluHangul.ttf");
 pub const FONT: &[u8] = include_bytes!("../../../assets/fonts/DejaVuSans.ttf");
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "snake_case")]
@@ -208,6 +209,7 @@ pub fn pdf_pages(pages_data: impl IntoIterator<Item = (String, Point)>) -> crate
     let mut options = svg2pdf::usvg::Options::default();
     options.fontdb_mut().load_font_data(FONT.to_vec());
     options.fontdb_mut().load_font_data(CJK_FONT.to_vec());
+    options.fontdb_mut().load_font_data(HANGUL_FONT.to_vec());
     let mut pdf = pdf_writer::Pdf::new();
     let catalog = pdf_writer::Ref::new(1);
     let pages = pdf_writer::Ref::new(2);

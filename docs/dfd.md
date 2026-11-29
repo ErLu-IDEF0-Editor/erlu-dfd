@@ -25,3 +25,11 @@ The [v1 schema](schema/dfd-v1.schema.json) describes the `.dfd` JSON document wi
 The DFD [AI interface](ai.md) supports `dfd_new` with `title` and optional `discard`. Use `dfd_edit` with an `edit` object tagged by `operation`: `node_create`, `node_update`, `flow_create`, `flow_update`, `decompose`, `style`, `definition_put` or `definition_delete`. A node endpoint is `{"kind":"node","id":2}`. A boundary endpoint is `{"kind":"boundary","parent_flow":4}`. The result of `decompose` contains the child diagram ID. Use `navigate` to open it. See `erlu-dfd actions` for command schemas and `erlu-dfd schema` for the document schema.
 
 The methodological checks follow the logical DFD conventions described in [Ed Yourdon, chapters 9 and 10](https://zimmer.fresnostate.edu/~sasanr/Teaching-Material/SAD/JESA.pdf). The Gane–Sarson shapes follow [Structured Systems Analysis](https://books.google.com/books?id=c8xWAAAAMAAJ).
+
+## Interface languages
+
+The desktop and browser editors support English, Russian, French, Spanish,
+Arabic, Simplified Chinese, Vietnamese, German, Korean, Japanese, Turkish, Serbian
+(Cyrillic), Croatian, Italian and Portuguese. Select a language in the editor,
+or use a browser link such as `?lang=ko-KR`. The interface language is independent
+of the text in the diagram.
