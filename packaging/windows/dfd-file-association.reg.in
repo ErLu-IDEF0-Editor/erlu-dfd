@@ -1,0 +1,18 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Classes\.dfd]
+@="Erlu.DfdDocument"
+"Content Type"="application/x-erlu-dfd"
+
+[HKEY_CURRENT_USER\Software\Classes\Erlu.DfdDocument]
+@="DFD Diagram"
+
+[HKEY_CURRENT_USER\Software\Classes\Erlu.DfdDocument\DefaultIcon]
+@="@APP_EXE@,0"
+
+[HKEY_CURRENT_USER\Software\Classes\Erlu.DfdDocument\shell]
+
+[HKEY_CURRENT_USER\Software\Classes\Erlu.DfdDocument\shell\open]
+
+[HKEY_CURRENT_USER\Software\Classes\Erlu.DfdDocument\shell\open\command]
+@="\"@APP_EXE@\" \"%1\""

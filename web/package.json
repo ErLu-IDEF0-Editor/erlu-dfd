@@ -1,0 +1,12 @@
+{
+  "name": "erlu-dfd-web-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "check": "node --check runtime.js && node --check startup.js && node --check sw.js && node --check sdk/erlu-agent.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1"
+  }
+}

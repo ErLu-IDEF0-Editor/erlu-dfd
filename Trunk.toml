@@ -1,0 +1,21 @@
+[build]
+target = "web/index.html"
+dist = "dist/web"
+public_url = "./"
+
+[serve]
+addresses = ["127.0.0.1"]
+port = 8081
+open = false
+
+[[hooks]]
+stage = "post_build"
+command = "python3"
+command_arguments = ["scripts/build_site.py"]
+
+[watch]
+watch = [
+  "crates", "assets", "Cargo.toml", "Cargo.lock", "Trunk.toml",
+  "web/index.html", "web/manifest.webmanifest", "web/startup.js", "web/runtime.js", "web/sw.js", "web/sdk",
+  "scripts/build_site.py", "scripts/precache.py",
+]

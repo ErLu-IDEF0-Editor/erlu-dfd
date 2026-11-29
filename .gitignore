@@ -1,0 +1,11 @@
+/target/
+/build/
+/dist/
+/web/dist/
+/web/node_modules/
+.DS_Store
+/web/test-results/
+/web/playwright-report/
+__pycache__/
+/tmp/
+/output/
