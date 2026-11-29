@@ -20,7 +20,7 @@ if mac:
 else:
  dest=stage;dest.mkdir(parents=True);shutil.copy2(binary,dest/executable)
 shutil.copytree(root/'assets/fonts',stage/'fonts')
-for relative in ['README.md','docs/dfd.md','docs/ai.md','docs/schema/dfd-v1.schema.json','examples/order-fulfilment.dfd']:
+for relative in ['LICENSE','NOTICE','README.md','docs/dfd.md','docs/ai.md','docs/schema/dfd-v1.schema.json','examples/order-fulfilment.dfd']:
  path=stage/relative;path.parent.mkdir(parents=True,exist_ok=True)
  shutil.copy2(root/relative,path)
 if windows:
@@ -32,6 +32,9 @@ if a.appimage:
  if appdir.exists():shutil.rmtree(appdir)
  bindir=appdir/'usr/bin';bindir.mkdir(parents=True)
  shutil.copy2(binary,bindir/product)
+ licenses=appdir/'usr/share/licenses'/product;licenses.mkdir(parents=True)
+ for notice in [root/'LICENSE',root/'NOTICE',*(root/'assets/fonts').glob('LICENSE-*.txt')]:
+  shutil.copy2(notice,licenses/notice.name)
  desktop=appdir/f'{product}.desktop';shutil.copy2(root/'packaging/linux'/'erlu-dfd-editor.desktop',desktop)
  mime=appdir/'usr/share/mime/packages';mime.mkdir(parents=True)
  shutil.copy2(root/'packaging/linux'/'dfd.xml',mime/f'{product}.xml')

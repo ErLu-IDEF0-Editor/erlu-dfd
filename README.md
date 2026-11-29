@@ -9,7 +9,7 @@ cargo run --release -- examples/order-fulfilment.dfd
 trunk serve
 ```
 
-The browser build runs at ``http://127.0.0.1:8081/``. Run ``trunk build --release --locked`` to generate the static site in ``dist/web``.
+The [online editor](https://erlu-idef0-editor.github.io/erlu-dfd/) is deployed from `main` by GitHub Actions after the browser tests pass. The local browser build runs at ``http://127.0.0.1:8081/``. Run ``trunk build --release --locked`` to generate the static site in ``dist/web``.
 
 - [Modeling guide](docs/dfd.md)
 - [MCP and browser automation](docs/ai.md)
@@ -26,4 +26,6 @@ trunk build --release --locked
 npm --prefix web test
 ```
 
-The project originated in the [erlu repository](https://github.com/ErLu-IDEF0-Editor/erlu) and is licensed under LGPL-3.0-or-later. Font licenses are in [assets/fonts](assets/fonts).
+## License
+
+erlu DFD originated in the [erlu repository](https://github.com/ErLu-IDEF0-Editor/erlu). The project source is available under the [Apache License, Version 2.0](LICENSE). Bundled fonts retain their [original licenses](assets/fonts/README.md). See [NOTICE](NOTICE) for attribution.

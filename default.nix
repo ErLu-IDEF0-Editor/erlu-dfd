@@ -17,6 +17,7 @@ in pkgs.rustPlatform.buildRustPackage {
   cargoBuildFlags = [ "-p" "erlu-dfd" ];
   cargoTestFlags = [ "-p" "erlu-core" ];
   postInstall = ''
+    install -Dm644 -t $out/share/licenses/erlu-dfd LICENSE NOTICE assets/fonts/LICENSE-*.txt
     wrapProgram $out/bin/erlu-dfd --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath runtimeLibraries}
     install -Dm644 packaging/linux/erlu-dfd-editor.desktop $out/share/applications/erlu-dfd.desktop
     install -Dm644 packaging/linux/dfd.xml $out/share/mime/packages/erlu-dfd.xml
@@ -24,7 +25,7 @@ in pkgs.rustPlatform.buildRustPackage {
   '';
   meta = with lib; {
     description = "erlu DFD editor";
-    license = licenses.lgpl3Plus;
+    license = licenses.asl20;
     mainProgram = "erlu-dfd";
     platforms = platforms.linux ++ platforms.darwin;
   };

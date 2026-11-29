@@ -26,7 +26,8 @@ in pkgs.runCommand "${product}-${erlu.version}-appimage" {
 } ''
   set -euo pipefail
   appdir="$PWD/${product}.AppDir"
-  mkdir -p "$appdir/usr/bin" "$appdir/usr/lib"
+  mkdir -p "$appdir/usr/bin" "$appdir/usr/lib" "$appdir/usr/share/licenses"
+  cp -r ${erlu}/share/licenses/${product} "$appdir/usr/share/licenses/"
   cp ${erlu}/bin/.${product}-wrapped "$appdir/usr/bin/${product}"
   while IFS= read -r store_path; do
     for libdir in "$store_path/lib" "$store_path/lib64"; do

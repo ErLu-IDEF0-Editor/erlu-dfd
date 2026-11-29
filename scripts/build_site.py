@@ -6,6 +6,7 @@ import json
 import re
 from pathlib import Path
 import runpy
+import shutil
 
 PROJECT = Path(__file__).resolve().parent.parent
 root = Path(os.environ.get('TRUNK_STAGING_DIR', PROJECT / 'dist' / 'web'))
@@ -24,4 +25,10 @@ html = html.replace('src="./startup.js"', f'src="./startup.js?v={version}"')
 (root / 'editor.html').write_text(html)
 (root / 'index.html').write_text(html)
 (root / 'version.json').write_text(json.dumps({'version':version}))
+for filename in ('LICENSE', 'NOTICE'):
+    shutil.copy2(PROJECT / filename, root / filename)
+licenses = root / 'licenses'
+licenses.mkdir(exist_ok=True)
+for source in sorted((PROJECT / 'assets' / 'fonts').glob('LICENSE-*.txt')):
+    shutil.copy2(source, licenses / source.name)
 runpy.run_path(str(PROJECT / 'scripts' / 'precache.py'), run_name='__main__')
