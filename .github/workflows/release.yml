@@ -29,7 +29,7 @@ jobs:
           intel=erlu-dfd-x86_64-apple-darwin
           unzip -q "artifacts/$arm/$arm.zip" -d staging
           unzip -q "artifacts/$intel/$intel.zip" -d staging
-          mv "staging/$arm" staging/erlu
+          mv "staging/$arm" staging/erlu-dfd
           app=staging/erlu-dfd/erlu-dfd.app
           executable="$app/Contents/MacOS/erlu-dfd"
           lipo -create "$executable" "staging/$intel/erlu-dfd.app/Contents/MacOS/erlu-dfd" -output staging/erlu-dfd-universal
